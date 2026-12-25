@@ -1,0 +1,1162 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f5b8d5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mi luciérnaga">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<title>Mi luciérnaga 💗</title>
+<style>
+*{box-sizing:border-box}
+html,body{
+ margin:0;padding:0;width:100%;height:100%;
+ overflow:hidden;background:#100f2a;color:white;
+ font-family:Georgia,serif;
+ touch-action:manipulation;
+}
+#gameArea{
+ position:absolute;inset:0;
+ display:flex;align-items:center;justify-content:center;
+}
+#game{
+ display:block;width:100%;height:auto;
+ max-height:100%;max-width:900px;
+ background:#f5b9d8;
+}
+.screen{
+ position:absolute;inset:0;z-index:10;
+ display:flex;align-items:center;justify-content:center;
+ padding:12px;background:radial-gradient(ellipse at 50% 45%,rgba(42,34,83,.76),rgba(10,12,35,.94));
+}
+.hidden{display:none!important}
+.panel{
+ width:100%;max-width:600px;max-height:92%;
+ overflow:auto;text-align:center;
+ padding:22px 17px;
+ border:2px solid #f5d7ff;border-radius:23px;
+ background:linear-gradient(145deg,rgba(64,57,112,.97),rgba(22,28,65,.98));
+ box-shadow:0 0 24px #bda7ff55, inset 0 0 24px #f8d9ff12;
+}
+h1{color:#ffd1e6;font-size:29px}
+h2{color:#ffb9dc}
+p{font-size:16px;line-height:1.5}
+.small{font-size:13px;color:#e7cce0}
+button{
+ border:2px solid #ffc1dc;border-radius:14px;
+ padding:13px 18px;margin:6px;
+ color:white;background:#b34e85;
+ font-size:15px;font-weight:bold;
+ cursor:pointer;touch-action:manipulation;
+}
+button:active{background:#9276d7}button:focus-visible{outline:3px solid #fff0a8;outline-offset:3px}
+#hud{
+ position:absolute;z-index:4;top:7px;left:7px;right:7px;
+ display:flex;justify-content:space-between;
+ gap:5px;pointer-events:none;
+}
+.hudbox{
+ background:#39243fdd;border:1px solid #ffc3dd;
+ border-radius:9px;padding:7px;font-size:12px;
+}
+#controls{
+ position:absolute;z-index:5;bottom:9px;left:0;right:0;
+ display:flex;justify-content:space-between;
+ padding:0 12px calc(9px + env(safe-area-inset-bottom));pointer-events:none;
+}
+.control{
+ pointer-events:auto;width:clamp(58px,16vw,76px);height:clamp(56px,14vh,68px);
+ padding:0;font-size:25px;
+ background:#693c69dd;touch-action:none;
+ user-select:none;-webkit-user-select:none;
+}
+#dialogPanel .panel{background:#fff0f7;color:#603d57}
+#dialogPanel h1{color:#b94f83}
+#dialogText{font-size:18px;min-height:65px}
+#letterPanel .panel{
+ background:#f6e5cd;color:#533b38;text-align:left;
+ border-color:#dba8a5;
+}
+#letterPanel h1,#letterPanel .subtitle{
+ text-align:center;color:#a35c70;
+}
+#letterText{
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ background:#fff3df;border:5px double #d5a47f;
+ padding:13px;line-height:1.7;font-size:15px;
+}
+#proposal h2{font-size:23px}
+
+
+/* Estética elegante: serif clásica y textos en mayúsculas */
+html, body, button, .panel, .hudbox {
+ font-family: "Palatino Linotype", "Book Antiqua", "URW Palladio L", Georgia, serif;
+}
+body * {
+ text-transform: uppercase;
+ letter-spacing: .055em;
+}
+h1, h2 {
+ letter-spacing: .10em;
+ font-weight: 600;
+ text-shadow: 0 1px 10px #f7b4d966;
+}
+p { letter-spacing: .045em; }
+button {
+ letter-spacing: .10em;
+ font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+#musicToggle {
+ position: fixed;
+ z-index: 30;
+ top: calc(10px + env(safe-area-inset-top));
+ right: 10px;
+ margin: 0;
+ padding: 10px 13px;
+ border-radius: 999px;
+ background: #593553ee;
+ border: 1px solid #ffd1e6;
+ box-shadow: 0 3px 14px #160c2488;
+ font-size: 12px;
+}
+
+
+/* Renovación visual: cuento kawaii de fantasía */
+:root{color-scheme:dark}
+html,body{background:#160f2b}
+#game{image-rendering:auto;filter:saturate(1.08);box-shadow:0 0 55px #ff9ecb33}
+.screen{
+ background:
+  radial-gradient(ellipse at 18% 18%,#ffb9dc33,transparent 35%),
+  radial-gradient(ellipse at 82% 80%,#b7a4ff33,transparent 38%),
+  rgba(18,10,39,.78);
+ backdrop-filter:blur(7px);
+}
+.panel{
+ max-width:620px;padding:clamp(20px,4vw,34px);
+ border:1px solid #ffe0f0;
+ border-radius:30px;
+ background:linear-gradient(145deg,rgba(255,222,239,.97),rgba(255,241,249,.96) 48%,rgba(231,218,255,.97));
+ color:#69435f;
+ box-shadow:0 18px 60px #08051d88,0 0 0 7px #ffc5df22,inset 0 0 35px #fff;
+}
+h1{color:#b64e83;font-size:clamp(25px,5vw,38px);text-shadow:0 2px 0 #fff,0 5px 18px #e99acb66}
+h2{color:#a94b82}
+p{color:#704e69}
+.small{color:#946d89}
+button{
+ border:1px solid #fff1f8;border-radius:999px;
+ color:#fff;background:linear-gradient(135deg,#f28dbd,#c47fca 65%,#a78ce2);
+ box-shadow:0 6px 0 #a9578b,0 10px 22px #bd76aa55;
+ transition:transform .16s ease,filter .16s ease;
+}
+button:hover{filter:brightness(1.08);transform:translateY(-2px)}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #a9578b}
+#hud{top:calc(8px + env(safe-area-inset-top));left:8px;right:8px}
+.hudbox{
+ color:#70445f;background:linear-gradient(135deg,#fff0f7ed,#f2e7ffed);
+ border:1px solid #fff;border-radius:15px;padding:9px 12px;
+ box-shadow:0 4px 16px #2a123d44;font-weight:bold;
+}
+#controls{bottom:calc(10px + env(safe-area-inset-bottom))}
+.control{
+ width:clamp(62px,17vw,78px);height:clamp(58px,14vh,72px);
+ border:1px solid #fff8;background:linear-gradient(145deg,#f8a9cfed,#aa83d8ed);
+ box-shadow:0 5px 0 #875b9e,0 8px 20px #20102b55;
+ font-size:27px;
+}
+#musicToggle{background:linear-gradient(135deg,#f28dbd,#a78ce2);color:white}
+#dialogPanel .panel{background:linear-gradient(145deg,#fff0f7,#f0e8ff);color:#70445f}
+#letterPanel .panel{background:linear-gradient(145deg,#fff4e8,#ffe8f2);color:#624451}
+#letterText{background:#fffaf4;border:4px double #e4a6bd;border-radius:15px;color:#654657}
+#proposal .panel,#ending .panel{background:linear-gradient(145deg,#fff0f7,#f1e8ff)}
+@media(max-width:560px){
+ .panel{max-height:88%;padding:19px 15px;border-radius:24px}
+ #dialogText{font-size:16px}
+ #letterText{font-size:13px;line-height:1.55}
+ #hud{gap:4px}
+ .hudbox{font-size:10px;padding:7px 8px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+</style>
+</head>
+<body>
+<button id="musicToggle" type="button" aria-pressed="false">♫ MUSICA: ACTIVAR</button>
+
+<div id="gameArea">
+ <canvas id="game" width="800" height="450" role="img" aria-label="Videojuego de plataformas Mi luciérnaga"></canvas>
+</div>
+
+<div id="hud" class="hidden">
+ <span class="hudbox" id="levelLabel">Mundo 1</span>
+ <span class="hudbox" id="coinLabel">✦ 0</span>
+ <span class="hudbox" id="lifeLabel">♥ ♥ ♥</span>
+</div>
+
+<div id="controls" class="hidden">
+ <div>
+  <button class="control" id="left">◀</button>
+  <button class="control" id="right">▶</button>
+ </div>
+ <button class="control" id="jump">⬆</button>
+</div>
+
+<!-- INTRODUCCIÓN -->
+<div class="screen" id="intro">
+ <div class="panel">
+  <h1>🌸 Mi luciérnaga 🌸</h1>
+  <p>UN CUENTO INTERACTIVO CREADO CON CARIÑO PARA LUZ.</p>
+  <p>UN UNIVERSO ROSA DE LIRIOS, ESTRELLAS, ARCOÍRIS Y AMIGOS ADORABLES TE ESPERA.</p>
+  <p>RECORRE CINCO MUNDOS, SALTA ENTRE PLATAFORMAS, ESQUIVA ESPINAS Y REÚNE ESTRELLITAS.</p>
+  <p class="small">CONTROLES: ◀ ▶ PARA MOVERTE Y ⬆ PARA SALTAR. ¡PUEDES JUGAR EN CELULAR O COMPUTADOR!</p>
+  <button id="start">COMENZAR AVENTURA 💗</button>
+ </div>
+</div>
+
+<!-- DIÁLOGOS -->
+<div class="screen hidden" id="dialogPanel">
+ <div class="panel">
+  <h1>🎀 Hello Kitty</h1>
+  <p id="dialogText"></p>
+  <button id="dialogNext">CONTINUAR ✨</button>
+ </div>
+</div>
+
+<!-- CARTA -->
+<div class="screen hidden" id="letterPanel">
+ <div class="panel">
+  <h1>💌 Una carta para mi luz</h1>
+  <p class="subtitle">De José, para Luz.</p>
+  <div id="letterText"></div>
+  <p class="subtitle">✨ Cada luciérnaga guarda un pequeño recuerdo. ✨</p>
+  <div style="text-align:center">
+   <button id="toProposal">CONTINUAR</button>
+  </div>
+ </div>
+</div>
+
+<!-- PROPUESTA -->
+<div class="screen hidden" id="proposal">
+ <div class="panel">
+  <h1>🌷 Mi luz... 💛</h1>
+  <p>Después de esta pequeña aventura, quisiera hacerte una pregunta, sin prisa y desde el cariño:</p>
+  <h2>LUZ, ¿TE GUSTARÍA QUE FUÉRAMOS NOVIOS?</h2>
+  <p>No tienes que responder ahora ni de una manera determinada. Lo más importante es que elijas lo que de verdad sientes.</p>
+  <button id="yes">SÍ, ME GUSTARÍA 💗</button>
+  <button id="think">PREFIERO PENSARLO</button>
+ </div>
+</div>
+
+<!-- FINAL -->
+<div class="screen hidden" id="ending">
+ <div class="panel">
+  <h1>✨ Mi luciérnaga ✨</h1>
+  <p id="endingText"></p>
+  <p>Con cariño, José. 💗</p>
+  <button id="restart">VOLVER A VIVIR LA AVENTURA</button>
+ </div>
+</div>
+
+<script type="text/javascript">
+(function(){
+
+var canvas=document.getElementById("game");
+var ctx=canvas.getContext("2d");
+var originalFillText=ctx.fillText.bind(ctx);
+ctx.fillText=function(text){
+ var args=Array.prototype.slice.call(arguments,1);
+ return originalFillText.apply(null,[typeof text==="string"?text.toLocaleUpperCase("es"):text].concat(args));
+};
+var W=800,H=450;
+
+/* Música original generada en el dispositivo: piano suave y romántico.
+   No necesita archivos externos ni conexión. */
+var musicContext=null, musicTimer=null, musicEnabled=false, nextMusicTime=0, musicStep=0;
+var melody=[
+ [261.63,329.63,392.00,523.25], // C
+ [220.00,261.63,329.63,440.00], // Am
+ [174.61,220.00,261.63,349.23], // F
+ [196.00,246.94,293.66,392.00]  // G
+];
+function pianoNote(freq, when, duration, volume){
+ if(!musicContext) return;
+ var osc=musicContext.createOscillator();
+ var overtone=musicContext.createOscillator();
+ var gain=musicContext.createGain();
+ var filter=musicContext.createBiquadFilter();
+ osc.type="triangle";
+ overtone.type="sine";
+ osc.frequency.setValueAtTime(freq,when);
+ overtone.frequency.setValueAtTime(freq*2.01,when);
+ filter.type="lowpass";
+ filter.frequency.setValueAtTime(1900,when);
+ gain.gain.setValueAtTime(0.0001,when);
+ gain.gain.exponentialRampToValueAtTime(volume,when+0.025);
+ gain.gain.exponentialRampToValueAtTime(Math.max(0.0001,volume*0.28),when+0.35);
+ gain.gain.exponentialRampToValueAtTime(0.0001,when+duration);
+ osc.connect(filter); overtone.connect(filter); filter.connect(gain); gain.connect(musicContext.destination);
+ osc.start(when); overtone.start(when);
+ osc.stop(when+duration+0.03); overtone.stop(when+duration+0.03);
+}
+function scheduleMusic(){
+ if(!musicEnabled || !musicContext) return;
+ var now=musicContext.currentTime;
+ while(nextMusicTime<now+1.2){
+  var chord=melody[Math.floor(musicStep/4)%melody.length];
+  var noteIndex=musicStep%4;
+  var t=nextMusicTime;
+  // Arpegio delicado, con notas graves y agudas alternadas.
+  pianoNote(chord[noteIndex]*0.5,t,2.15,0.035);
+  pianoNote(chord[noteIndex],t+0.12,1.75,0.020);
+  if(noteIndex===0) pianoNote(chord[2]*2,t+0.28,1.25,0.008);
+  nextMusicTime+=0.72;
+  musicStep++;
+ }
+}
+function startMusic(){
+ var AudioCtor=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtor) return;
+ try{
+  if(!musicContext) musicContext=new AudioCtor();
+  if(musicContext.state==="suspended") musicContext.resume();
+  if(musicEnabled) return;
+  musicEnabled=true;
+  nextMusicTime=musicContext.currentTime+0.08;
+  scheduleMusic();
+  musicTimer=window.setInterval(scheduleMusic,250);
+  updateMusicButton();
+ }catch(err){console.log("Audio no disponible",err);}
+}
+function stopMusic(){
+ musicEnabled=false;
+ if(musicTimer){window.clearInterval(musicTimer);musicTimer=null;}
+ updateMusicButton();
+}
+function updateMusicButton(){
+ var b=document.getElementById("musicToggle");
+ if(!b)return;
+ b.textContent=musicEnabled?"♫ MUSICA: ACTIVADA":"♫ MUSICA: ACTIVAR";
+ b.setAttribute("aria-pressed",musicEnabled?"true":"false");
+}
+document.getElementById("musicToggle").addEventListener("click",function(){
+ if(musicEnabled) stopMusic(); else startMusic();
+});
+
+
+var levels=[
+ {
+  name:"Jardín de Hello Kitty",
+  length:1800,
+  color:"#f4b7d2",
+  coins:[150,330,540,760,980,1210,1450,1650],
+  hazards:[390,650,930,1190,1470],
+  platforms:[{x:270,y:320,w:105},{x:555,y:292,w:110},{x:845,y:315,w:120},{x:1130,y:285,w:115},{x:1400,y:315,w:110}],
+  dialogue:["¡Holaaa, Luz! 🎀 Hello Kitty te da la bienvenida a este jardín de moños, flores y pequeñas sorpresas. ¡Vamos a descubrirlo paso a paso!"]
+ },
+ {
+  name:"Nubes de los ositos",
+  length:1900,
+  color:"#b9b0ef",
+  coins:[145,360,590,820,1050,1290,1510,1740],
+  hazards:[370,630,900,1180,1460,1690],
+  platforms:[{x:250,y:320,w:110},{x:520,y:285,w:105},{x:800,y:310,w:115},{x:1080,y:275,w:110},{x:1370,y:305,w:115},{x:1630,y:280,w:100}],
+  dialogue:["¡Bienvenida al cielo de los ositos! ☁️ Entre nubes, arcoíris y estrellitas siempre hay espacio para la alegría. Un osito aventurero te acompañará."]
+ },
+ {
+  name:"Valle de los lirios rosas",
+  length:2000,
+  color:"#efb4d4",
+  coins:[170,390,620,860,1100,1340,1580,1820],
+  hazards:[440,730,1020,1310,1600,1840],
+  platforms:[{x:300,y:315,w:110},{x:600,y:280,w:115},{x:900,y:310,w:120},{x:1200,y:275,w:110},{x:1500,y:305,w:120},{x:1770,y:285,w:95}],
+  dialogue:["Este valle está lleno de lirios rosados. 🌷 Cada flor guarda un detalle de esta aventura. Tómate tu tiempo para mirar, saltar y disfrutar."]
+ },
+ {
+  name:"Lago de estrellas",
+  length:2050,
+  color:"#9fcbdc",
+  coins:[150,380,620,860,1110,1360,1600,1840],
+  hazards:[410,700,990,1280,1570,1850],
+  platforms:[{x:270,y:310,w:120},{x:570,y:275,w:110},{x:870,y:305,w:120},{x:1170,y:270,w:115},{x:1470,y:300,w:120},{x:1770,y:270,w:110}],
+  dialogue:["El lago refleja miles de lucecitas. ✨ Algunas estrellas parecen pequeños recuerdos que brillan incluso en la noche. ¡Ya casi llegamos al último jardín!"]
+ },
+ {
+  name:"Jardín secreto de Luz",
+  length:1800,
+  color:"#e9a9cf",
+  coins:[170,410,650,900,1150,1400,1630],
+  hazards:[470,760,1050,1340,1600],
+  platforms:[{x:300,y:310,w:115},{x:600,y:275,w:115},{x:900,y:305,w:120},{x:1200,y:270,w:115},{x:1500,y:300,w:110}],
+  dialogue:["¡Lo lograste, Luz! 💗 Este jardín reúne tus colores favoritos y todos los pequeños detalles de la aventura. Al final te espera una carta que puedes leer sin ninguna prisa."]
+ }
+];
+
+var letterText="MI LUZ:\n\nA veces recuerdo cómo empezó todo,\ncuando entendimos que aquello\nya no era una amistad cualquiera.\nQuizá tardé un poquito en comprenderlo,\npero quise conocerte sin prisa,\ndescubrir quién eres\ny dejar que el tiempo hablara.\n\nEn estos días he sentido\nque poco a poco nos conocemos mejor:\nhay más confianza, más palabras,\ny pequeños momentos que guardo con cariño.\nSé que cada persona tiene sus tiempos,\nsus dudas y sus propios caminos;\nno quiero apresurarte,\nsolo quisiera comprenderte\ny aprender a caminar a tu lado,\nsi tú también lo deseas.\n\nContigo descubrí que todavía tengo mucho que aprender,\nque puedo mirar mis errores con honestidad\ny seguir creciendo sin dejar de ser yo.\nNo quiero prometerte perfección,\nporque también tengo días difíciles,\npensamientos que debo ordenar\ny mucho por mejorar.\nPero sí puedo ofrecerte sinceridad,\nrespeto, paciencia\ny el deseo de demostrar con hechos\nel cariño que hoy te escribo.\n\nLa distancia no borra lo bonito\nque he llegado a conocer de ti.\nMe gusta la persona que eres,\nincluso en esas partes de ti\nque quizá todavía estás descubriendo.\nNo quiero cambiarte ni pedirte que seas distinta;\nme gustaría conocerte tal como eres,\ncon tus sueños, tus luces y tus días nublados.\n\nA veces pienso que aún me quedan\nmuchas páginas por aprender a escribir.\nY si algo deseo,\nes que lo que construyamos\nno sea una promesa apresurada,\nsino una historia hecha de pequeños gestos,\nconfianza y cuidado mutuo.\n\nHace poco vi algo sobre videojuegos\ny pensé en hacerte una sorpresa.\nNo podía estar ahí para entregártela,\nasí que preparé este pequeño mundo:\nflores, estrellas, recuerdos\ny una luciérnaga que ilumina el camino.\nOjalá al recorrerlo encuentres\nun poquito del cariño con el que lo creé.\n\nMi vida tampoco ha sido perfecta.\nHe tenido momentos que me han cambiado,\nhe aprendido a expresarme\ndespués de pasar mucho tiempo en silencio,\ny todavía sigo conociéndome.\nTengo defectos y cosas por mejorar,\npero no quiero que mis dificultades\nse conviertan en una carga para ti.\nQuiero hacerme responsable de ellas\ny aprender a construir algo sano,\nsin dejar de escuchar lo que tú necesitas.\n\nNo sé qué traerá el mañana,\ny no quiero escribir tu respuesta por ti.\nSi nuestros caminos siguen juntos,\nme gustaría cuidarte,\nescucharte y elegirte cada día,\nsin dejar de respetar quién eres.\nY si tu camino toma otra dirección,\ntambién deseo que te quedes\ncon los recuerdos bonitos de esta aventura.\n\nHoy solo quería regalarte estas palabras\ny preguntarte, con todo mi cariño,\nsi te gustaría descubrir conmigo\nlo que podría nacer de este comienzo.\n\nSin prisa, sin promesas que pesen,\nsolo dos personas siendo sinceras\ny eligiendo libremente lo que sienten.\n\nCon cariño,\nJOSÉ, tu patrón de patrones. 💗";
+
+document.getElementById("letterText").textContent=letterText;
+
+var level=0,score=0,camera=0,playing=false;
+var frame=0,lives=3,invulnerable=0;
+var coins=[];
+var talked=[];
+var dialogIndex=0;
+
+var player={
+ x:45,y:340,w:27,h:38,vy:0,ground:true
+};
+
+var held={left:false,right:false,jump:false};
+
+function el(id){
+ return document.getElementById(id);
+}
+
+function show(id){
+ var screens=["intro","dialogPanel","letterPanel","proposal","ending"];
+ for(var i=0;i<screens.length;i++){
+  el(screens[i]).className="screen hidden";
+ }
+ el(id).className="screen";
+}
+
+function gameVisible(on){
+ el("hud").className=on?"":"hidden";
+ el("controls").className=on?"":"hidden";
+}
+
+function resetLevel(n){
+ level=n;
+ camera=0;
+ player.x=45;
+ player.y=340;
+ player.vy=0;
+ player.ground=true;
+ talked[n]=false;
+ invulnerable=0;
+ coins=[];
+
+ for(var i=0;i<levels[n].coins.length;i++){
+  coins.push({
+   x:levels[n].coins[i],
+   y:290-(i%2)*45,
+   got:false
+  });
+ }
+
+ el("levelLabel").textContent=
+ "Mundo "+(n+1)+" · "+levels[n].name;
+}
+
+
+
+function updateHUD(){
+ el("coinLabel").textContent="✦ "+score;
+ el("lifeLabel").textContent=
+ "♥ ".repeat(lives)+"♡ ".repeat(3-lives);
+}
+
+function openDialog(text){
+ playing=false;
+ held.left=false;
+ held.right=false;
+ held.jump=false;
+ el("dialogText").textContent=text;
+ show("dialogPanel");
+}
+
+el("dialogNext").onclick=function(){
+ show("intro");
+ el("intro").className="screen hidden";
+ playing=true;
+};
+
+function press(id,key){
+ var b=el(id);
+
+ b.addEventListener("touchstart",function(e){
+  e.preventDefault();
+  held[key]=true;
+ },{passive:false});
+
+ b.addEventListener("touchend",function(e){
+  e.preventDefault();
+  held[key]=false;
+ },{passive:false});
+
+ b.addEventListener("touchcancel",function(){
+  held[key]=false;
+ });
+
+ b.addEventListener("mousedown",function(e){
+  e.preventDefault();
+  held[key]=true;
+ });
+
+ b.addEventListener("mouseup",function(){
+  held[key]=false;
+ });
+
+ b.addEventListener("mouseleave",function(){
+  held[key]=false;
+ });
+}
+
+press("left","left");
+press("right","right");
+press("jump","jump");
+
+document.addEventListener("keydown",function(e){
+ var key=e.key.toLowerCase();
+ if(e.key==="ArrowLeft"||key==="a")held.left=true;
+ if(e.key==="ArrowRight"||key==="d")held.right=true;
+ if(e.key==="ArrowUp"||e.key===" "||key==="w")held.jump=true;
+});
+
+document.addEventListener("keyup",function(e){
+ var key=e.key.toLowerCase();
+ if(e.key==="ArrowLeft"||key==="a")held.left=false;
+ if(e.key==="ArrowRight"||key==="d")held.right=false;
+ if(e.key==="ArrowUp"||e.key===" "||key==="w")held.jump=false;
+});
+
+/* FONDO */
+
+function background(){
+ var grad=ctx.createLinearGradient(0,0,0,H);
+ var palettes=[
+  ["#211d50","#6c548d","#f0b6d5"],
+  ["#171e55","#555eaa","#c4c4f4"],
+  ["#172b50","#547b9b","#d5c6ec"],
+  ["#10384b","#3c8495","#b5d9dc"],
+  ["#382052","#945d9d","#f3b8d5"]
+ ];
+ var palette=palettes[level]||palettes[0];
+ grad.addColorStop(0,palette[0]);
+ grad.addColorStop(.62,palette[1]);
+ grad.addColorStop(1,palette[2]);
+ ctx.fillStyle=grad;
+ ctx.fillRect(0,0,W,H);
+
+ /* Luna y halo */
+ ctx.save();
+ ctx.shadowColor="#fff0c8";ctx.shadowBlur=28;
+ ctx.fillStyle="#fff2d5";
+ ctx.beginPath();ctx.arc(675,82,25,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+
+ /* Estrellas y constelaciones */
+ for(var i=0;i<58;i++){
+  var sx=(i*127+frame*(i%3===0?.22:.06))%W;
+  var sy=(i*61)%260;
+  var pulse=.55+.45*Math.sin(frame*.045+i);
+  ctx.fillStyle="rgba(255,248,222,"+(.35+pulse*.55)+")";
+  ctx.beginPath();ctx.arc(sx,sy,1+(i%3)*.65,0,Math.PI*2);ctx.fill();
+ }
+ ctx.strokeStyle="rgba(255,239,205,.25)";
+ ctx.lineWidth=1;
+ for(i=0;i<4;i++){
+  var ax=90+i*175, ay=65+(i%2)*48;
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+22,ay+13);ctx.lineTo(ax+43,ay-3);ctx.stroke();
+ }
+
+ /* Montañas y colinas con paralaje */
+ ctx.fillStyle="rgba(31,35,76,.36)";
+ ctx.beginPath();ctx.moveTo(0,305);
+ for(var x=0;x<=W;x+=28)ctx.lineTo(x,220+Math.sin(x*.014+level)*35);
+ ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ ctx.fillStyle="rgba(26,38,72,.38)";
+ ctx.beginPath();ctx.moveTo(0,345);
+ for(x=0;x<=W;x+=24)ctx.lineTo(x,278+Math.sin(x*.021+level*2)*24);
+ ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+
+ /* Nubes de niebla */
+ for(i=0;i<6;i++){
+  var cx=(i*180+frame*.18-camera*.08)%950-50;
+  cloud(cx,105+(i%3)*42);
+ }
+
+ /* Luciérnagas flotantes */
+ for(i=0;i<13;i++){
+  var fx=(i*71+Math.sin(frame*.025+i)*18-camera*.16)%W;
+  if(fx<0)fx+=W;
+  var fy=170+(i*37)%145+Math.sin(frame*.04+i)*12;
+  ctx.save();ctx.globalAlpha=.35+.45*(.5+.5*Math.sin(frame*.07+i));
+  ctx.shadowColor="#ffe99b";ctx.shadowBlur=14;ctx.fillStyle="#fff0a6";
+  ctx.beginPath();ctx.arc(fx,fy,2.2,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+
+ /* Arcoíris pastel del mundo de los ositos */
+ if(level===1){
+  ctx.save();ctx.globalAlpha=.52;ctx.lineWidth=9;
+  var rainbow=["#ffb6d5","#ffd7a6","#fff0a8","#b9e8c8","#b9d8ff"];
+  for(var r=0;r<rainbow.length;r++){
+   ctx.strokeStyle=rainbow[r];ctx.beginPath();
+   ctx.arc(405,280,145-r*12,Math.PI,Math.PI*2);ctx.stroke();
+  }
+  ctx.restore();
+ }
+ /* Lirios rosados y nenúfares en el valle y el lago */
+ if(level===2 || level===3 || level===4){
+  for(i=0;i<7;i++){
+   var lx=(i*145+65-camera*.22)%W;
+   if(lx<0)lx+=W;
+   drawLily(lx,345+(i%2)*15,.65+(i%3)*.12);
+  }
+ }
+ /* Estrellitas fugaces decorativas */
+ for(i=0;i<3;i++){
+  var trailX=(i*290+frame*.7-camera*.1)%W;
+  var trailY=145+i*43+Math.sin(frame*.025+i)*9;
+  ctx.strokeStyle="rgba(255,235,250,.55)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(trailX-16,trailY-5);ctx.lineTo(trailX,trailY);ctx.stroke();
+  ctx.fillStyle="#fff7d6";ctx.beginPath();ctx.arc(trailX,trailY,2.5,0,Math.PI*2);ctx.fill();
+ }
+
+ /* Flores del primer plano */
+ for(i=0;i<12;i++){
+  var flowerX=(i*97-camera*.35)%W;
+  if(flowerX<0)flowerX+=W;
+  flower(flowerX,365-(i%3)*10,.7+(i%2)*.3);
+ }
+}
+function cloud(x,y){
+ ctx.fillStyle="rgba(255,255,255,.48)";
+ ctx.beginPath();
+ ctx.arc(x,y,19,0,Math.PI*2);
+ ctx.arc(x+22,y-9,23,0,Math.PI*2);
+ ctx.arc(x+45,y,18,0,Math.PI*2);
+ ctx.fill();
+}
+
+function flower(x,y,s){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(s,s);
+
+ ctx.fillStyle="#438c71";
+ ctx.fillRect(-2,0,4,30);
+
+ ctx.fillStyle="#70b98c";
+ ctx.beginPath();
+ ctx.ellipse(-9,17,10,4,-.4,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#ff8fbd";
+ for(var i=0;i<5;i++){
+  ctx.save();
+  ctx.rotate(i*Math.PI*2/5);
+  ctx.beginPath();
+  ctx.ellipse(0,-9,5,10,0,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+ }
+ ctx.fillStyle="#ffe59a";
+ ctx.beginPath();
+ ctx.arc(0,0,5,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.restore();
+}
+
+function drawLily(x,y,scale){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ ctx.fillStyle="#3c946f";ctx.beginPath();ctx.ellipse(0,13,15,5,-.1,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#ff9fc9";
+ for(var j=0;j<6;j++){
+  ctx.save();ctx.rotate(j*Math.PI/3);
+  ctx.beginPath();ctx.ellipse(0,-7,5,12,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+ ctx.fillStyle="#ffe9a0";ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+
+/* SUELO Y PLATAFORMAS */
+
+function drawPlatforms(){
+ ctx.fillStyle="#40305e";
+ ctx.fillRect(-camera,390,levels[level].length,60);
+ ctx.fillStyle="#e9a0c8";
+ ctx.fillRect(-camera,390,levels[level].length,7);
+ ctx.fillStyle="rgba(255,232,246,.35)";
+ for(var glint=0;glint<levels[level].length;glint+=90){
+  ctx.fillRect(glint-camera,393,32,2);
+ }
+ ctx.fillStyle="rgba(219,242,190,.48)";
+ for(var moss=0;moss<levels[level].length;moss+=48){
+  ctx.fillRect(moss-camera,397,22,2);
+ }
+
+ var ps=levels[level].platforms;
+
+ for(var i=0;i<ps.length;i++){
+  var p=ps[i];
+  ctx.save();
+  ctx.shadowColor="#b9a7ff";ctx.shadowBlur=10;
+  ctx.fillStyle="#a66c9c";
+  ctx.beginPath();ctx.roundRect(p.x-camera,p.y,p.w,15,7);ctx.fill();
+  ctx.fillStyle="#ffd3e8";
+  ctx.beginPath();ctx.roundRect(p.x-camera,p.y,p.w,5,4);ctx.fill();
+  ctx.fillStyle="rgba(255,238,190,.5)";
+  ctx.fillRect(p.x-camera+7,p.y+8,p.w-14,2);
+  ctx.restore();
+  flower(p.x-camera+25,p.y,0.45);
+ }
+}
+
+/* OBSTÁCULOS */
+
+function drawHazards(){
+ var hs=levels[level].hazards;
+ for(var i=0;i<hs.length;i++){
+  var x=hs[i]-camera;
+  var bob=Math.sin(frame*.09+i*1.7)*2;
+  ctx.save();
+  if(level===1 || i%3===1){
+   /* Nube traviesa con pequeños rayitos */
+   ctx.fillStyle="#fff0fa";ctx.shadowColor="#e7c6ff";ctx.shadowBlur=12;
+   ctx.beginPath();
+   ctx.arc(x+8,379+bob,11,0,Math.PI*2);
+   ctx.arc(x+22,372+bob,14,0,Math.PI*2);
+   ctx.arc(x+36,380+bob,10,0,Math.PI*2);ctx.fill();
+   ctx.shadowBlur=0;ctx.fillStyle="#d98bbd";
+   ctx.beginPath();ctx.arc(x+18,375+bob,1.6,0,Math.PI*2);ctx.arc(x+29,375+bob,1.6,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle="#f2b4d3";ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(x+18,389);ctx.lineTo(x+14,395);ctx.moveTo(x+30,389);ctx.lineTo(x+34,395);ctx.stroke();
+  }else if(i%3===2){
+   /* Charquito mágico: obliga a saltar */
+   ctx.fillStyle="#9d8be1";ctx.shadowColor="#c9b9ff";ctx.shadowBlur=13;
+   ctx.beginPath();ctx.ellipse(x+19,386,22,7,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle="#fff0fb";ctx.beginPath();ctx.arc(x+11,383,2,0,Math.PI*2);ctx.arc(x+27,385,1.5,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle="#f8d8f0";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+20,383,8,Math.PI,Math.PI*2);ctx.stroke();
+  }else{
+   /* Rosal espinoso con pétalos: saltar por encima */
+   ctx.fillStyle="#4c9a78";ctx.fillRect(x+4,380,30,10);
+   for(var k=0;k<3;k++){
+    ctx.fillStyle="#bd5f9b";ctx.beginPath();
+    ctx.moveTo(x+2+k*13,384);ctx.lineTo(x+9+k*13,359+(k%2)*5);ctx.lineTo(x+16+k*13,384);ctx.fill();
+    ctx.fillStyle="#ffc3df";ctx.beginPath();ctx.arc(x+9+k*13,370+(k%2)*5,2,0,Math.PI*2);ctx.fill();
+   }
+  }
+  ctx.restore();
+ }
+}
+
+/* HELLO KITTY */
+
+function kitty(x,y){
+ ctx.save();
+ ctx.translate(x-camera,y);
+
+ /* cuerpo */
+ ctx.fillStyle="#fff";
+ ctx.beginPath();
+ ctx.ellipse(0,19,18,20,0,0,Math.PI*2);
+ ctx.fill();
+
+ /* orejas */
+ ctx.beginPath();
+ ctx.moveTo(-16,4);
+ ctx.lineTo(-17,-17);
+ ctx.lineTo(-3,-8);
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.moveTo(16,4);
+ ctx.lineTo(17,-17);
+ ctx.lineTo(3,-8);
+ ctx.fill();
+
+ /* cabeza */
+ ctx.beginPath();
+ ctx.ellipse(0,0,24,19,0,0,Math.PI*2);
+ ctx.fill();
+
+ /* ojos y nariz */
+ ctx.fillStyle="#292333";
+ ctx.beginPath();
+ ctx.ellipse(-9,0,2,3,0,0,Math.PI*2);
+ ctx.ellipse(9,0,2,3,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#f6bd54";
+ ctx.beginPath();
+ ctx.ellipse(0,5,3,2,0,0,Math.PI*2);
+ ctx.fill();
+
+ /* bigotes */
+ ctx.strokeStyle="#555";
+ ctx.lineWidth=1.2;
+ for(var i=0;i<3;i++){
+  ctx.beginPath();
+  ctx.moveTo(-14,5+i*3);
+  ctx.lineTo(-27,3+i*5);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(14,5+i*3);
+  ctx.lineTo(27,3+i*5);
+  ctx.stroke();
+ }
+
+ /* mejillas rosadas */
+ ctx.fillStyle="rgba(255,142,184,.55)";
+ ctx.beginPath();ctx.ellipse(-15,7,4,2.4,0,0,Math.PI*2);ctx.ellipse(15,7,4,2.4,0,0,Math.PI*2);ctx.fill();
+
+ /* lazo rosa */
+ ctx.fillStyle="#fa72b0";
+ ctx.beginPath();
+ ctx.ellipse(-13,-16,8,5,-.4,0,Math.PI*2);
+ ctx.ellipse(-3,-16,8,5,.4,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#ffe29b";
+ ctx.beginPath();
+ ctx.arc(-8,-16,3,0,Math.PI*2);
+ ctx.fill();
+
+ /* vestido */
+ ctx.fillStyle="#f28cbd";
+ ctx.beginPath();
+ ctx.moveTo(-13,24);
+ ctx.lineTo(13,24);
+ ctx.lineTo(18,45);
+ ctx.lineTo(-18,45);
+ ctx.fill();
+
+ ctx.restore();
+}
+
+/* Osito original de compañía, inspirado en la ternura de los dibujos clásicos */
+function drawBear(x,y){
+ var bx=x-camera+45, by=y+10+Math.sin(frame*.06)*2;
+ ctx.save();ctx.translate(bx,by);
+ ctx.fillStyle="rgba(255,225,245,.22)";ctx.beginPath();ctx.ellipse(0,27,23,7,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#d9a5cf";ctx.beginPath();ctx.ellipse(0,8,15,18,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.arc(-10,-7,7,0,Math.PI*2);ctx.arc(10,-7,7,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#f7d7eb";ctx.beginPath();ctx.arc(-10,-7,3.5,0,Math.PI*2);ctx.arc(10,-7,3.5,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#e8b6d9";ctx.beginPath();ctx.ellipse(0,-2,16,14,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#5e4665";ctx.beginPath();ctx.arc(-5,-3,1.5,0,Math.PI*2);ctx.arc(5,-3,1.5,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#f8e8f4";ctx.beginPath();ctx.ellipse(0,7,8,7,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#d77eae";ctx.beginPath();ctx.arc(0,5,2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#fff0a8";ctx.beginPath();ctx.arc(0,9,3,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+
+/* PERSONAJE */
+
+function drawPlayer(){
+ var x=player.x-camera;
+ var y=player.y;
+
+ if(invulnerable>0 && frame%6<3)return;
+
+ ctx.save();
+
+ /* luciérnaga */
+ ctx.fillStyle="rgba(255,226,135,.25)";
+ ctx.beginPath();
+ ctx.arc(x-10,y+15,17,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#ffe78a";
+ ctx.beginPath();
+ ctx.arc(x-10,y+15,6,0,Math.PI*2);
+ ctx.fill();
+
+ /* cabello */
+ ctx.fillStyle="#30253f";
+ ctx.fillRect(x+3,y,23,12);
+
+ /* cara */
+ ctx.fillStyle="#f1c8aa";
+ ctx.fillRect(x+6,y+9,17,17);
+
+ ctx.fillStyle="#282137";
+ ctx.fillRect(x+10,y+16,3,3);
+ ctx.fillRect(x+18,y+16,3,3);
+
+ /* ropa */
+ ctx.fillStyle="#f5d8eb";
+ ctx.fillRect(x+4,y+25,23,12);
+
+ ctx.fillStyle="#65517e";
+ ctx.fillRect(x+6,y+36,8,7);
+ ctx.fillRect(x+19,y+36,8,7);
+
+ ctx.restore();
+}
+
+/* MONEDAS */
+
+function drawCoins(){
+ for(var i=0;i<coins.length;i++){
+  if(coins[i].got)continue;
+
+  var c=coins[i];
+  ctx.save();
+  ctx.shadowColor="#ffe68a";ctx.shadowBlur=18;
+  ctx.fillStyle="#ffd86d";
+  ctx.beginPath();
+  ctx.arc(c.x-camera,c.y+Math.sin(frame*.09+i)*4,9,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle="#fff9dc";
+  ctx.fillRect(c.x-camera-2,c.y-5,3,10);
+ }
+}
+
+/* PUERTA */
+
+function drawDoor(){
+ var x=levels[level].length-65-camera;
+ ctx.save();
+ ctx.shadowColor="#ffb5dc";ctx.shadowBlur=22;
+ ctx.fillStyle="#b96eaa";
+ ctx.beginPath();ctx.roundRect(x,319,46,72,12);ctx.fill();
+ ctx.fillStyle="#ffe7f4";
+ ctx.beginPath();ctx.roundRect(x+7,328,32,63,10);ctx.fill();
+ ctx.fillStyle="#d88bb8";
+ ctx.beginPath();ctx.arc(x+23,329,16,Math.PI,0);ctx.fill();
+ ctx.fillStyle="#fff0ad";
+ ctx.beginPath();ctx.arc(x+33,359,2.5,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+
+/* ACTUALIZACIÓN */
+
+function update(){
+
+ if(!playing)return;
+
+ var data=levels[level];
+ var oldY=player.y;
+ var oldBottom=oldY+player.h;
+ var speed=4.35;
+ var direction=(held.right?1:0)-(held.left?1:0);
+ player.x+=direction*speed;
+
+ if(player.x<0)player.x=0;
+ if(player.x>data.length-player.w)
+  player.x=data.length-player.w;
+
+ if(held.jump&&player.ground){
+  player.vy=-12.8;
+  player.ground=false;
+ }
+
+ player.vy+=.55;
+ if(player.vy>12)player.vy=12;
+ player.y+=player.vy;
+
+ /* suelo */
+ player.ground=false;
+
+ if(player.y+player.h>=390){
+  player.y=390-player.h;
+  player.vy=0;
+  player.ground=true;
+ }
+
+ /* plataformas */
+ for(var i=0;i<data.platforms.length;i++){
+  var p=data.platforms[i];
+
+  if(player.x+player.w>p.x &&
+     player.x<p.x+p.w &&
+     oldBottom<=p.y+8 &&
+     player.y+player.h>=p.y &&
+     player.vy>=0){
+
+   player.y=p.y-player.h;
+   player.vy=0;
+   player.ground=true;
+  }
+ }
+
+ /* obstáculos */
+ for(i=0;i<data.hazards.length;i++){
+  var h=data.hazards[i];
+
+  if(player.x+player.w>h+3 &&
+     player.x<h+31 &&
+     player.y+player.h>365){
+
+   if(invulnerable<=0){
+    lives--;
+    invulnerable=65;
+    player.x=Math.max(35,player.x-100);
+    player.y=300;
+    player.vy=-4;
+    if(lives<=0){
+      lives=3;
+      score=Math.max(0,score-2);
+      player.x=45;
+      camera=0;
+    }
+    updateHUD();
+   }
+  }
+ }
+
+ if(invulnerable>0) invulnerable--;
+
+ /* recoger estrellas */
+ for(i=0;i<coins.length;i++){
+  var c=coins[i];
+  if(!c.got && Math.abs((player.x+player.w/2)-c.x)<23 &&
+     Math.abs((player.y+player.h/2)-c.y)<28){
+    c.got=true;
+    score++;
+    updateHUD();
+  }
+ }
+
+ /* avanzar de mundo */
+ if(player.x+player.w>=data.length-75){
+  playing=false;
+  if(level<levels.length-1){
+    var next=level+1;
+    resetLevel(next);
+    openDialog(levels[next].dialogue[0]);
+  }else{
+    gameVisible(false);
+    show("letterPanel");
+  }
+ }
+
+ camera=Math.max(0,Math.min(data.length-W,player.x-250));
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ background();
+ drawPlatforms();
+ drawHazards();
+ drawCoins();
+ drawDoor();
+ /* Kitty acompaña al personaje */
+ kitty(player.x+95,345);
+ if(level===1 || level===4) drawBear(player.x+120,345);
+ drawPlayer();
+}
+
+function loop(){
+ update();
+ draw();
+ frame++;
+ window.requestAnimationFrame(loop);
+}
+
+/* Controles táctiles y ratón: Pointer Events funcionan en Android, iPhone y PC */
+function bindControl(id,key){
+ var b=el(id);
+ b.addEventListener("pointerdown",function(e){
+  e.preventDefault();
+  held[key]=true;
+  if(b.setPointerCapture){try{b.setPointerCapture(e.pointerId);}catch(_e){}}
+ });
+ function release(e){ if(e)e.preventDefault(); held[key]=false; }
+ b.addEventListener("pointerup",release);
+ b.addEventListener("pointercancel",release);
+ b.addEventListener("lostpointercapture",release);
+ b.addEventListener("contextmenu",function(e){e.preventDefault();});
+}
+bindControl("left","left");
+bindControl("right","right");
+bindControl("jump","jump");
+
+document.addEventListener("keydown",function(e){
+ if(["ArrowLeft","ArrowRight","ArrowUp"," ","a","d","w"].indexOf(e.key)>=0)e.preventDefault();
+ var key=e.key.toLowerCase();
+ if(e.key==="ArrowLeft"||key==="a")held.left=true;
+ if(e.key==="ArrowRight"||key==="d")held.right=true;
+ if(e.key==="ArrowUp"||e.key===" "||key==="w")held.jump=true;
+});
+document.addEventListener("keyup",function(e){
+ var key=e.key.toLowerCase();
+ if(e.key==="ArrowLeft"||key==="a")held.left=false;
+ if(e.key==="ArrowRight"||key==="d")held.right=false;
+ if(e.key==="ArrowUp"||e.key===" "||key==="w")held.jump=false;
+});
+window.addEventListener("blur",function(){
+ held.left=held.right=held.jump=false;
+});
+
+/* Inicio: oculta la portada, muestra el juego y activa el bucle */
+function startGame(){
+ startMusic();
+ score=0;
+ lives=3;
+ resetLevel(0);
+ updateHUD();
+ gameVisible(true);
+ held.left=held.right=held.jump=false;
+ openDialog(levels[0].dialogue[0]);
+}
+el("start").addEventListener("click",startGame);
+el("toProposal").addEventListener("click",function(){
+ gameVisible(false);
+ show("proposal");
+});
+el("yes").addEventListener("click",function(){
+ el("endingText").textContent="Qué bonito saber que también quieres intentarlo. 💗 Ojalá podamos construir algo sincero, con respeto, paciencia, alegría y espacio para que ambos sigamos siendo nosotros mismos.";
+ show("ending");
+});
+el("think").addEventListener("click",function(){
+ el("endingText").textContent="Gracias por leerme y por ser sincera. 💛 No tienes que decidir ahora ni sentirte mal por necesitar tiempo. Sea cual sea tu respuesta, merece respeto. Ojalá esta aventura te deje un recuerdo bonito.";
+ show("ending");
+});
+el("restart").addEventListener("click",function(){
+ playing=false;
+ held.left=held.right=held.jump=false;
+ gameVisible(false);
+ show("intro");
+});
+
+el("dialogNext").addEventListener("click",function(){
+ show("intro");
+ el("intro").className="screen hidden";
+ playing=true;
+});
+
+/* Evita zoom accidental y desplazamiento durante el juego en pantallas táctiles */
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+document.addEventListener("touchmove",function(e){
+ if(e.target.closest("#controls"))e.preventDefault();
+},{passive:false});
+
+/* Ajuste adaptable: el lienzo conserva proporción 16:9 en móviles */
+function fitCanvas(){
+ var ratio=W/H, vw=window.innerWidth, vh=window.innerHeight;
+ var scale=Math.min(vw/W,vh/H);
+ canvas.style.width=Math.floor(W*scale)+"px";
+ canvas.style.height=Math.floor(H*scale)+"px";
+}
+window.addEventListener("resize",fitCanvas);
+window.addEventListener("orientationchange",function(){setTimeout(fitCanvas,150);});
+fitCanvas();
+draw();
+loop();
+
+})();
+</script>
+
+<script>
+/* Instalación y funcionamiento sin conexión (requiere HTTPS o localhost). */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function (error) {
+      console.log("No se pudo registrar el modo sin conexión:", error);
+    });
+  });
+}
+</script>
+</body>
+</html>
